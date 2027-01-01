@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blackjack Helper</title>
+<style>body{font-family:Segoe UI,system-ui,sans-serif;background:radial-gradient(ellipse at center,#1256b8,#072f6e 62%,#031a42);border:18px solid #0b2742;box-shadow:inset 0 0 80px #000;border-radius:48px;min-height:96vh;box-sizing:border-box;color:#e6edf3;margin:0;padding:12px}.panel{background:#0b2742;border:1px solid #d6a84f;border-radius:12px;padding:12px;margin-bottom:10px}button{padding:10px 14px;margin:4px;border-radius:8px;border:1px solid #d4af37;background:#111827;color:#fff;font-weight:700;cursor:pointer}button.sel{background:#f59e0b;color:#000}#result{font-size:28px;max-width:420px;margin:auto;font-weight:900;text-align:center;padding:20px;border-radius:12px;background:#052e16}select{padding:8px;border-radius:6px}</style></head><body>
+<h1 style='text-align:center'>Blackjack Helper</h1><div style='text-align:center'><button onclick="showTab('table')">Table</button><button onclick="showTab('chart')">Basic Strategy Chart</button></div><div id='chartTab' style='display:none' class='panel'><b>Basic Strategy Chart</b><p>Hard/Soft/Splits chart from reference, S17/H17 per settings. H Hit, S Stand, Dh Double/Hit, Ds Double/Stand, P Split, Ph Split if DAS, Rh Surrender/Hit.</p></div><div id='tableTab'>
+<details class="panel"><summary><b>Table Settings</b></summary>
+<label>Decks <select id="decks"><option>4-8</option><option>2</option><option>1</option></select></label>
+<label>Soft 17 <select id="soft17"><option value="S">Dealer Stands</option><option value="H">Dealer Hits</option></select></label>
+<label>Payout <select id="payout"><option>3:2</option><option>6:5</option></select></label>
+<label><input type="checkbox" id="das" checked> Double After Split</label>
+<label><input type="checkbox" id="surrender" checked> Surrender</label>
+<label><input type="checkbox" id="csm"> Auto-shuffle CSM</label>
+<div id="note"></div></details>
+<div style="text-align:center;margin:16px"><div style="display:inline-block;border:3px dashed #facc15;border-radius:50%;width:110px;height:110px;line-height:110px;color:#facc15;font-weight:800">BET</div><div id="tableRules"></div></div><section class="panel"><b>Your Cards</b><div id="playerCards"></div><div id="handInfo"></div><button onclick="clearHand()">Clear</button><button onclick="undo()">Undo</button>
+<div id="splitTabs"></div></section>
+
+<div id="result">Select cards</div><p id="why"></p><div id="allActions" class="panel"></div>
+<script>
+const ranks=["A","2","3","4","5","6","7","8","9","10","J","Q","K"];let hands=[[]],active=0,dealer=null;
+const val=c=>c==="A"?11:["10","J","Q","K"].includes(c)?10:+c;
+function make(el,fn){ranks.forEach(c=>{let b=document.createElement("button");b.textContent=c;b.onclick=()=>fn(c);el.appendChild(b)})}
+make(playerCards,c=>{if(total(hands[active]).t>=21)return;hands[active].push(c);update()});dealer="10";
+function clearHand(){hands=[[]];active=0;dealer=null;update()}function undo(){hands[active].pop();update()}
+function total(hand){let t=hand.reduce((a,c)=>a+val(c),0),aces=hand.filter(c=>c==="A").length,soft=aces>0;while(t>21&&aces){t-=10;aces--}return{t,soft:soft&&t<=21&&hand.includes("A")&&t!==hand.reduce((a,c)=>a+(c==="A"?1:val(c)),0)}}
+function action(){let hand=hands[active];if(hand.length<2||!dealer)return["Select cards","Tap your cards and dealer upcard."];
+let d=val(dealer),{t,soft}=total(hand),pair=hand.length===2&&val(hand[0])===val(hand[1]),H17=soft17.value==="H";
+if(pair){let p=val(hand[0]);if(p===11||p===8)return["SPLIT","Always split Aces and 8s."];
+if(p===10||p===5)return soft||t>=17?["STAND","Never split 10s or 5s."]:["DOUBLE","Never split 5s, double 10 vs dealer."];
+if(p===9)return[7,10,11].includes(d)?["STAND","Split 9s except vs 7,10,A."]:["SPLIT","Split 9s."];
+if(p===7)return d<=7?["SPLIT","Split 7s vs 2-7."]:["HIT","Hit 7,7 vs 8-A."];
+if(p===6)return d<=6?["SPLIT","Split 6s vs 2-6."]:["HIT","Hit 6,6 vs 7-A."];
+if(p===4)return das.checked&&[5,6].includes(d)?["SPLIT","Split 4s vs 5-6 if double after split."]:["HIT","Hit 4,4."];
+if(p===2||p===3)return d<=7?["SPLIT","Split 2s/3s vs 2-7."]:["HIT","Hit low pair vs 8-A."]}
+if(soft){if(t>=19)return["STAND","Soft 19+ stand."];
+if(t===18)return d<=6?["DOUBLE","Soft 18 double vs 2-6, otherwise stand."]:d<=8?["STAND","Soft 18 stand vs 7-8."]:["HIT","Soft 18 hit vs 9-A."];
+if(t===17)return[3,4,5,6].includes(d)?["DOUBLE","Soft 17 double vs 3-6."]:["HIT","Soft 17 hit."];
+return[5,6].includes(d)?["DOUBLE","Soft 13-16 double vs 5-6."]:["HIT","Hit soft hand."]}
+if(t>=17)return["STAND","Hard 17+ stand."];
+if(t===16&&surrender.checked&&[9,10,11].includes(d))return["SURRENDER","Surrender hard 16 vs 9-A if allowed, otherwise hit."];
+if(t===15&&surrender.checked&&d===10)return["SURRENDER","Surrender hard 15 vs 10 if allowed, otherwise hit."];
+if(t>=13)return d<=6?["STAND","Stand hard 13-16 vs 2-6."]:["HIT","Hit hard 13-16 vs 7-A."];
+if(t===12)return[4,5,6].includes(d)?["STAND","Stand hard 12 vs 4-6."]:["HIT","Hit hard 12 vs 2,3,7-A."];
+if(t===11)return["DOUBLE","Double hard 11."];
+if(t===10)return d<=9?["DOUBLE","Double hard 10 vs 2-9."]:["HIT","Hit hard 10 vs 10-A."];
+if(t===9)return[3,4,5,6].includes(d)?["DOUBLE","Double hard 9 vs 3-6."]:["HIT","Hit hard 9."];
+return["HIT","Hit hard 8 or less."]}
+function update(){let hand=hands[active],{t,soft}=total(hand);
+handInfo.textContent=hand.length?`Hand ${active+1}: ${hand.join(" ")} = ${soft?"Soft":"Hard"} ${t}`:"No cards";
+splitTabs.innerHTML=hands.length>1?hands.map((h,i)=>`<button onclick="active=${i};update()" class="${i===active?"sel":""}">Hand ${i+1}: ${h.join(" ")}</button>`).join(""):"";
+let[a,whyText]=action();if(t>21){a="BUST";whyText="Bust over 21. Clear/reset to start new hand."}result.textContent=a;why.textContent=whyText;
+result.style.background=a==="STAND"?"#eab308":a==="HIT"?"#dc2626":a==="DOUBLE"?"#2563eb":a==="SPLIT"?"#16a34a":"#f8fafc";result.style.color=a==="SURRENDER"?"#000":"#fff";
+tableRules.textContent=`${decks.value} decks · Dealer ${soft17.value==="H"?"Hits":"Stands"} Soft 17 · Blackjack Pays ${payout.value}`;allActions.style.maxWidth="760px";allActions.style.margin="auto";allActions.innerHTML="<b>Action by Dealer Upcard</b><div style='display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center'>"+["2","3","4","5","6","7","8","9","10","A"].map(dc=>{let old=dealer;dealer=dc;let aa=t>21?"BUST":action()[0];dealer=old;let col=aa==="STAND"?"#eab308":aa==="HIT"?"#dc2626":aa==="DOUBLE"?"#2563eb":aa==="SPLIT"?"#16a34a":"#f8fafc";return `<div style="background:${col};color:${aa==="SURRENDER"?"#000":"#fff"};border-radius:8px;padding:8px"><b>${dc}</b><br>${aa}</div>`}).join("")+"</div>";
+note.textContent=(payout.value==="6:5"?"6:5 payout is worse for player. ":"")+(csm.checked?"Auto-shuffle CSM: basic strategy same, counting useless.":"");
+if(a==="SPLIT"&&hand.length===2&&!hands._split){hands._split=true;let b=document.createElement("button");b.textContent="Split Hand";b.onclick=()=>{hands=[[hand[0]],[hand[1]]];active=0;update()};splitTabs.appendChild(b)}}
+document.querySelectorAll("select,input").forEach(e=>e.onchange=update);update();
+function showTab(id){chartTab.style.display=id==='chart'?'block':'none';tableTab.style.display=id==='table'?'block':'none'}
+</script></body></html>
