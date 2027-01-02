@@ -18,9 +18,9 @@ const ranks=["A","2","3","4","5","6","7","8","9","10","J","Q","K"];let hands=[[]
 const val=c=>c==="A"?11:["10","J","Q","K"].includes(c)?10:+c;
 function make(el,fn){ranks.forEach(c=>{let b=document.createElement("button");b.textContent=c;b.onclick=()=>fn(c);el.appendChild(b)})}
 make(playerCards,c=>{if(total(hands[active]).t>=21)return;hands[active].push(c);update()});dealer="10";
-function clearHand(){hands=[[]];active=0;dealer=null;update()}function undo(){hands[active].pop();update()}
+function clearHand(){hands=[[]];active=0;dealer="10";update()}function undo(){hands[active].pop();update()}
 function total(hand){let t=hand.reduce((a,c)=>a+val(c),0),aces=hand.filter(c=>c==="A").length,soft=aces>0;while(t>21&&aces){t-=10;aces--}return{t,soft:soft&&t<=21&&hand.includes("A")&&t!==hand.reduce((a,c)=>a+(c==="A"?1:val(c)),0)}}
-function action(){let hand=hands[active];if(hand.length<2||!dealer)return["Select cards","Tap your cards and dealer upcard."];
+function action(){let hand=hands[active];if(hand.length<2||!dealer)return["Select cards","Tap your cards. Actions for every dealer upcard show below."];
 let d=val(dealer),{t,soft}=total(hand),pair=hand.length===2&&val(hand[0])===val(hand[1]),H17=soft17.value==="H";
 if(pair){let p=val(hand[0]);if(p===11||p===8)return["SPLIT","Always split Aces and 8s."];
 if(p===10||p===5)return soft||t>=17?["STAND","Never split 10s or 5s."]:["DOUBLE","Never split 5s, double 10 vs dealer."];
