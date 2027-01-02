@@ -1,14 +1,14 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blackjack Helper</title>
 <style>body{font-family:Segoe UI,system-ui,sans-serif;background:radial-gradient(ellipse at center,#14532d,#052e16 62%,#021207);border:18px solid #5b3416;box-shadow:inset 0 0 80px #000;border-radius:48px;min-height:96vh;box-sizing:border-box;color:#e6edf3;margin:0;padding:12px}.panel{background:#0b2742;border:1px solid #d6a84f;border-radius:12px;padding:12px;margin-bottom:10px}button{padding:10px 14px;margin:4px;border-radius:8px;border:1px solid #d4af37;background:#111827;color:#fff;font-weight:700;cursor:pointer}button.sel{background:#f59e0b;color:#000}#result{font-size:28px;max-width:420px;margin:auto;font-weight:900;text-align:center;padding:20px;border-radius:12px;background:#052e16}select{padding:8px;border-radius:6px}</style></head><body>
 <h1 style='text-align:center'>Blackjack Helper</h1><div style='text-align:center'><button onclick="showTab('table')">Table</button><button onclick="showTab('chart')">Basic Strategy Chart</button></div><div id='chartTab' style='display:none' class='panel'><b>Basic Strategy Chart</b><p>Hard/Soft/Splits chart from reference, S17/H17 per settings. H Hit, S Stand, Dh Double/Hit, Ds Double/Stand, P Split, Ph Split if DAS, Rh Surrender/Hit.</p></div><div id='tableTab'>
-<details class="panel"><summary><b>Table Settings</b></summary>
+<div class="panel"><summary><b>Table Settings</b></summary>
 <label>Decks <select id="decks"><option>4-8</option><option>2</option><option>1</option></select></label>
 <label>Soft 17 <select id="soft17"><option value="S">Dealer Stands</option><option value="H">Dealer Hits</option></select></label>
 <label>Payout <select id="payout"><option>3:2</option><option>6:5</option></select></label>
 <label><input type="checkbox" id="das" checked> Double After Split</label>
 <label><input type="checkbox" id="surrender" checked> Surrender</label>
 <label><input type="checkbox" id="csm"> Auto-shuffle CSM</label>
-<div id="note"></div></details>
+<div id="note"></div></div>
 </div><div id="allActions" class="panel"></div><section class="panel" style="text-align:center"><b>Your Cards</b><div id="playerCards"></div><div id="handInfo"></div><button onclick="clearHand()">Clear</button><button onclick="undo()">Undo</button>
 <div id="splitTabs"></div></section>
 
