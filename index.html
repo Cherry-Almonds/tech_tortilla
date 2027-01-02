@@ -9,10 +9,10 @@
 <label><input type="checkbox" id="surrender" checked> Surrender</label>
 <label><input type="checkbox" id="csm"> Auto-shuffle CSM</label>
 <div id="note"></div></details>
-</div><section class="panel" style="text-align:center"><b>Your Cards</b><div id="playerCards"></div><div id="handInfo"></div><button onclick="clearHand()">Clear</button><button onclick="undo()">Undo</button>
+</div><div id="allActions" class="panel"></div><section class="panel" style="text-align:center"><b>Your Cards</b><div id="playerCards"></div><div id="handInfo"></div><button onclick="clearHand()">Clear</button><button onclick="undo()">Undo</button>
 <div id="splitTabs"></div></section>
 
-<div id="result">Select cards</div><p id="why"></p><div id="allActions" class="panel"></div>
+<div id="result">Select cards</div><p id="why"></p>
 <script>
 const ranks=["A","2","3","4","5","6","7","8","9","10","J","Q","K"];let hands=[[]],active=0,dealer=null;
 const val=c=>c==="A"?11:["10","J","Q","K"].includes(c)?10:+c;
